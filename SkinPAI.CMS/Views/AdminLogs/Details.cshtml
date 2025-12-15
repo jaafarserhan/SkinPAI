@@ -1,0 +1,53 @@
+@model SkinPAI.CMS.Models.AdminLog
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Admin Log Details";
+}
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Admin Log Details</h3>
+        <div class="card-tools">
+            <a href="/AdminLogs" class="btn btn-secondary btn-sm">
+                <i class="fas fa-arrow-left"></i> Back to List
+            </a>
+        </div>
+    </div>
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">Admin User</dt>
+            <dd class="col-sm-9">@(Model.AdminUser?.Email ?? "Unknown")</dd>
+
+            <dt class="col-sm-3">Action Type</dt>
+            <dd class="col-sm-9">
+                <span class="badge badge-@(Model.ActionType == "content_approved" ? "success" : Model.ActionType == "content_rejected" ? "danger" : Model.ActionType == "user_banned" ? "warning" : "info")">
+                    @Model.ActionType.Replace("_", " ").ToUpper()
+                </span>
+            </dd>
+
+            <dt class="col-sm-3">Target Entity Type</dt>
+            <dd class="col-sm-9">
+                <span class="badge badge-secondary">@Model.TargetEntityType</span>
+            </dd>
+
+            <dt class="col-sm-3">Target Entity ID</dt>
+            <dd class="col-sm-9"><code>@Model.TargetEntityId</code></dd>
+
+            <dt class="col-sm-3">Timestamp</dt>
+            <dd class="col-sm-9">@Model.Timestamp.ToString("MM/dd/yyyy HH:mm:ss")</dd>
+
+            <dt class="col-sm-3">Action Details</dt>
+            <dd class="col-sm-9">
+                @if (!string.IsNullOrEmpty(Model.ActionDetails))
+                {
+                    <pre class="bg-light p-3">@Model.ActionDetails</pre>
+                }
+                else
+                {
+                    <span class="text-muted">No details available</span>
+                }
+            </dd>
+        </dl>
+    </div>
+</div>
+

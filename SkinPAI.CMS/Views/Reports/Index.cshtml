@@ -1,0 +1,220 @@
+@model SkinPAI.CMS.Controllers.ReportsViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Reports & Statistics";
+}
+
+<div class="row">
+    <!-- Users Statistics -->
+    <div class="col-lg-3 col-6">
+        <div class="small-box bg-info">
+            <div class="inner">
+                <h3>@Model.TotalUsers</h3>
+                <p>Total Users</p>
+            </div>
+            <div class="icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <a href="/Reports/Users" class="small-box-footer">
+                More info <i class="fas fa-arrow-circle-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-6">
+        <div class="small-box bg-success">
+            <div class="inner">
+                <h3>@Model.ActiveUsers</h3>
+                <p>Active Users</p>
+            </div>
+            <div class="icon">
+                <i class="fas fa-user-check"></i>
+            </div>
+            <a href="/Users?status=active" class="small-box-footer">
+                View Users <i class="fas fa-arrow-circle-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Products Statistics -->
+    <div class="col-lg-3 col-6">
+        <div class="small-box bg-warning">
+            <div class="inner">
+                <h3>@Model.TotalProducts</h3>
+                <p>Total Products</p>
+            </div>
+            <div class="icon">
+                <i class="fas fa-box"></i>
+            </div>
+            <a href="/Reports/Products" class="small-box-footer">
+                More info <i class="fas fa-arrow-circle-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-6">
+        <div class="small-box bg-danger">
+            <div class="inner">
+                <h3>@Model.TotalScans</h3>
+                <p>Total Scans</p>
+            </div>
+            <div class="icon">
+                <i class="fas fa-camera"></i>
+            </div>
+            <a href="/Reports/Scans" class="small-box-footer">
+                More info <i class="fas fa-arrow-circle-right"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">User Growth (Last 30 Days)</h3>
+            </div>
+            <div class="card-body">
+                <p><strong>@Model.NewUsersLast30Days</strong> new users registered</p>
+                <p><strong>@Model.ScansLast30Days</strong> scans performed</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Users by Role</h3>
+            </div>
+            <div class="card-body">
+                <ul class="list-group">
+                    @foreach (var role in Model.UsersByRole)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            @role.Key.ToUpper()
+                            <span class="badge badge-primary badge-pill">@role.Value</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Recent Users</h3>
+            </div>
+            <div class="card-body table-responsive p-0">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Created</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in Model.RecentUsers)
+                        {
+                            <tr>
+                                <td><a href="/Users/Details/@user.UserId">@user.Email</a></td>
+                                <td><span class="badge badge-info">@user.Role</span></td>
+                                <td>@user.CreatedAt.ToString("MM/dd/yyyy")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Top Rated Products</h3>
+            </div>
+            <div class="card-body table-responsive p-0">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Brand</th>
+                            <th>Rating</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var product in Model.TopProducts)
+                        {
+                            <tr>
+                                <td><a href="/Products/Details/@product.ProductId">@product.ProductName</a></td>
+                                <td>@product.Brand?.BrandName</td>
+                                <td>
+                                    @if (product.RatingAverage.HasValue)
+                                    {
+                                        <span class="badge badge-warning">
+                                            <i class="fas fa-star"></i> @product.RatingAverage.Value.ToString("F1")
+                                        </span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Quick Statistics</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="info-box">
+                            <span class="info-box-icon bg-info"><i class="fas fa-check-circle"></i></span>
+                            <div class="info-box-content">
+                                <span class="info-box-text">Completed Scans</span>
+                                <span class="info-box-number">@Model.CompletedScans</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="info-box">
+                            <span class="info-box-icon bg-warning"><i class="fas fa-exclamation-triangle"></i></span>
+                            <div class="info-box-content">
+                                <span class="info-box-text">Pending Reports</span>
+                                <span class="info-box-number">@Model.PendingReports</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="info-box">
+                            <span class="info-box-icon bg-success"><i class="fas fa-box"></i></span>
+                            <div class="info-box-content">
+                                <span class="info-box-text">Active Products</span>
+                                <span class="info-box-number">@Model.ActiveProducts</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="info-box">
+                            <span class="info-box-icon bg-primary"><i class="fas fa-comments"></i></span>
+                            <div class="info-box-content">
+                                <span class="info-box-text">Total Reviews</span>
+                                <span class="info-box-number">@Model.TotalReviews</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

@@ -1,0 +1,139 @@
+@model IEnumerable<SkinPAI.CMS.Models.Brand>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Brand Management";
+}
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Brands</h3>
+        <div class="card-tools">
+            <a href="/Brands/Create" class="btn btn-primary btn-sm">
+                <i class="fas fa-plus"></i> Add New Brand
+            </a>
+        </div>
+    </div>
+    <div class="card-body">
+        <!-- Filters -->
+        <form method="get" class="mb-3">
+            <div class="row">
+                <div class="col-md-3">
+                    <input type="text" name="search" class="form-control" placeholder="Search brands..." value="@ViewBag.Search">
+                </div>
+                <div class="col-md-2">
+                    <select name="status" class="form-control">
+                        <option value="all">All Status</option>
+                        <option value="active" selected="@(ViewBag.Status == "active")">Active</option>
+                        <option value="inactive" selected="@(ViewBag.Status == "inactive")">Inactive</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Filter
+                    </button>
+                    <a href="/Brands" class="btn btn-secondary">Clear</a>
+                </div>
+            </div>
+        </form>
+
+        <!-- Brands Table -->
+        <div class="table-responsive">
+            <table id="brandsTable" class="table table-bordered table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>Logo</th>
+                        <th>
+                            <a href="?sortBy=name&sortOrder=@(ViewBag.SortBy == "name" && ViewBag.SortOrder == "asc" ? "desc" : "asc")&search=@ViewBag.Search&status=@ViewBag.Status">
+                                Brand Name
+                                @if (ViewBag.SortBy == "name")
+                                {
+                                    <i class="fas fa-sort-@(ViewBag.SortOrder == "asc" ? "up" : "down")"></i>
+                                }
+                            </a>
+                        </th>
+                        <th>Country</th>
+                        <th>Founded</th>
+                        <th>Status</th>
+                        <th>Verified</th>
+                        <th>Products</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                @if (!string.IsNullOrEmpty(item.BrandLogoUrl))
+                                {
+                                    <img src="@item.BrandLogoUrl" alt="@item.BrandName" style="width: 40px; height: 40px; object-fit: contain;" class="img-thumbnail">
+                                }
+                                else
+                                {
+                                    <span class="text-muted">No Logo</span>
+                                }
+                            </td>
+                            <td><strong>@item.BrandName</strong></td>
+                            <td>@(item.CountryOfOrigin ?? "N/A")</td>
+                            <td>@(item.FoundedYear?.ToString() ?? "N/A")</td>
+                            <td>
+                                <span class="badge badge-@(item.IsActive ? "success" : "danger")">
+                                    @(item.IsActive ? "Active" : "Inactive")
+                                </span>
+                            </td>
+                            <td>
+                                @if (item.IsVerified)
+                                {
+                                    <span class="badge badge-success"><i class="fas fa-check-circle"></i> Verified</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-secondary">Not Verified</span>
+                                }
+                            </td>
+                            <td>
+                                <span class="badge badge-info">@item.Products?.Count() ?? 0</span>
+                            </td>
+                            <td>
+                                <div class="btn-group">
+                                    <a href="/Brands/Details/@item.BrandId" class="btn btn-sm btn-info" title="View Details">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="/Brands/Edit/@item.BrandId" class="btn btn-sm btn-primary" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <form method="post" action="/Brands/ToggleStatus/@item.BrandId" style="display:inline;">
+                                        <button type="submit" class="btn btn-sm btn-@(item.IsActive ? "warning" : "success")" title="@(item.IsActive ? "Deactivate" : "Activate")">
+                                            <i class="fas fa-@(item.IsActive ? "ban" : "check")"></i>
+                                        </button>
+                                    </form>
+                                    <a href="/Brands/Delete/@item.BrandId" class="btn btn-sm btn-danger" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('#brandsTable').DataTable({
+                "paging": true,
+                "lengthChange": true,
+                "searching": false,
+                "ordering": false,
+                "info": true,
+                "autoWidth": false,
+                "responsive": true,
+                "pageLength": 25
+            });
+        });
+    </script>
+}
+

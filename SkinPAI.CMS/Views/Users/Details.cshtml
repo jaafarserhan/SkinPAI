@@ -1,0 +1,116 @@
+@model SkinPAI.CMS.Models.User
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "User Details";
+}
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">User Details</h3>
+        <div class="card-tools">
+            <a href="/Users/Edit/@Model.UserId" class="btn btn-primary btn-sm">
+                <i class="fas fa-edit"></i> Edit
+            </a>
+            <a href="/Users" class="btn btn-secondary btn-sm">
+                <i class="fas fa-arrow-left"></i> Back to List
+            </a>
+        </div>
+    </div>
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">Email</dt>
+            <dd class="col-sm-9">@Model.Email</dd>
+
+            <dt class="col-sm-3">Display Name</dt>
+            <dd class="col-sm-9">@(Model.DisplayName ?? "N/A")</dd>
+
+            <dt class="col-sm-3">Role</dt>
+            <dd class="col-sm-9">
+                <span class="badge badge-@(Model.Role == "admin" ? "danger" : Model.Role == "pro" ? "warning" : Model.Role == "member" ? "info" : "secondary")">
+                    @Model.Role.ToUpper()
+                </span>
+            </dd>
+
+            <dt class="col-sm-3">Status</dt>
+            <dd class="col-sm-9">
+                <span class="badge badge-@(Model.IsActive ? "success" : "danger")">
+                    @(Model.IsActive ? "Active" : "Inactive")
+                </span>
+            </dd>
+
+            <dt class="col-sm-3">Email Verified</dt>
+            <dd class="col-sm-9">
+                @if (Model.EmailVerified)
+                {
+                    <span class="badge badge-success"><i class="fas fa-check"></i> Verified</span>
+                }
+                else
+                {
+                    <span class="badge badge-warning"><i class="fas fa-times"></i> Not Verified</span>
+                }
+            </dd>
+
+            <dt class="col-sm-3">Phone Number</dt>
+            <dd class="col-sm-9">@(Model.PhoneNumber ?? "N/A")</dd>
+
+            <dt class="col-sm-3">Timezone</dt>
+            <dd class="col-sm-9">@(Model.Timezone ?? "UTC")</dd>
+
+            <dt class="col-sm-3">Created At</dt>
+            <dd class="col-sm-9">@Model.CreatedAt.ToString("MM/dd/yyyy HH:mm:ss")</dd>
+
+            <dt class="col-sm-3">Last Login</dt>
+            <dd class="col-sm-9">@(Model.LastLogin?.ToString("MM/dd/yyyy HH:mm:ss") ?? "Never")</dd>
+        </dl>
+
+        @if (Model.UserProfile != null)
+        {
+            <hr>
+            <h5>Profile Information</h5>
+            <dl class="row">
+                <dt class="col-sm-3">Age Range</dt>
+                <dd class="col-sm-9">@(Model.UserProfile.AgeRange ?? "N/A")</dd>
+
+                <dt class="col-sm-3">Skin Type</dt>
+                <dd class="col-sm-9">@(Model.UserProfile.SkinType ?? "N/A")</dd>
+
+                <dt class="col-sm-3">Budget Range</dt>
+                <dd class="col-sm-9">@(Model.UserProfile.BudgetRange ?? "N/A")</dd>
+            </dl>
+        }
+
+        @if (Model.UserSubscriptions != null && Model.UserSubscriptions.Any())
+        {
+            <hr>
+            <h5>Subscriptions</h5>
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Plan</th>
+                            <th>Status</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var sub in Model.UserSubscriptions)
+                        {
+                            <tr>
+                                <td>@sub.Plan?.PlanName</td>
+                                <td>
+                                    <span class="badge badge-@(sub.Status == "active" ? "success" : "secondary")">
+                                        @sub.Status
+                                    </span>
+                                </td>
+                                <td>@sub.StartDate.ToString("MM/dd/yyyy")</td>
+                                <td>@(sub.EndDate?.ToString("MM/dd/yyyy") ?? "N/A")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+

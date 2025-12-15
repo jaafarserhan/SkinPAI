@@ -1,0 +1,145 @@
+@model IEnumerable<SkinPAI.CMS.Models.AdminLog>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Admin Logs";
+}
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Admin Activity Logs</h3>
+    </div>
+    <div class="card-body">
+        <!-- Filters -->
+        <form method="get" class="mb-3">
+            <div class="row">
+                <div class="col-md-3">
+                    <input type="text" name="search" class="form-control" placeholder="Search..." value="@ViewBag.Search">
+                </div>
+                <div class="col-md-2">
+                    <select name="actionType" class="form-control">
+                        <option value="all">All Actions</option>
+                        <option value="content_approved" selected="@(ViewBag.ActionType == "content_approved")">Content Approved</option>
+                        <option value="content_rejected" selected="@(ViewBag.ActionType == "content_rejected")">Content Rejected</option>
+                        <option value="user_banned" selected="@(ViewBag.ActionType == "user_banned")">User Banned</option>
+                        <option value="product_edited" selected="@(ViewBag.ActionType == "product_edited")">Product Edited</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select name="entityType" class="form-control">
+                        <option value="all">All Entities</option>
+                        <option value="post" selected="@(ViewBag.EntityType == "post")">Posts</option>
+                        <option value="comment" selected="@(ViewBag.EntityType == "comment")">Comments</option>
+                        <option value="review" selected="@(ViewBag.EntityType == "review")">Reviews</option>
+                        <option value="user" selected="@(ViewBag.EntityType == "user")">Users</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    @Html.DropDownList("adminId", ViewBag.Admins as SelectList, "All Admins", new { @class = "form-control" })
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-filter"></i> Filter
+                    </button>
+                    <a href="/AdminLogs" class="btn btn-secondary">Clear</a>
+                </div>
+            </div>
+        </form>
+
+        <!-- Logs Table -->
+        <div class="table-responsive">
+            <table id="logsTable" class="table table-bordered table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>
+                            <a href="?sortBy=timestamp&sortOrder=@(ViewBag.SortBy == "timestamp" && ViewBag.SortOrder == "asc" ? "desc" : "asc")&search=@ViewBag.Search&actionType=@ViewBag.ActionType&entityType=@ViewBag.EntityType&adminId=@ViewBag.AdminId">
+                                Timestamp
+                                @if (ViewBag.SortBy == "timestamp")
+                                {
+                                    <i class="fas fa-sort-@(ViewBag.SortOrder == "asc" ? "up" : "down")"></i>
+                                }
+                            </a>
+                        </th>
+                        <th>
+                            <a href="?sortBy=admin&sortOrder=@(ViewBag.SortBy == "admin" && ViewBag.SortOrder == "asc" ? "desc" : "asc")&search=@ViewBag.Search&actionType=@ViewBag.ActionType&entityType=@ViewBag.EntityType&adminId=@ViewBag.AdminId">
+                                Admin
+                                @if (ViewBag.SortBy == "admin")
+                                {
+                                    <i class="fas fa-sort-@(ViewBag.SortOrder == "asc" ? "up" : "down")"></i>
+                                }
+                            </a>
+                        </th>
+                        <th>
+                            <a href="?sortBy=action&sortOrder=@(ViewBag.SortBy == "action" && ViewBag.SortOrder == "asc" ? "desc" : "asc")&search=@ViewBag.Search&actionType=@ViewBag.ActionType&entityType=@ViewBag.EntityType&adminId=@ViewBag.AdminId">
+                                Action
+                                @if (ViewBag.SortBy == "action")
+                                {
+                                    <i class="fas fa-sort-@(ViewBag.SortOrder == "asc" ? "up" : "down")"></i>
+                                }
+                            </a>
+                        </th>
+                        <th>
+                            <a href="?sortBy=entity&sortOrder=@(ViewBag.SortBy == "entity" && ViewBag.SortOrder == "asc" ? "desc" : "asc")&search=@ViewBag.Search&actionType=@ViewBag.ActionType&entityType=@ViewBag.EntityType&adminId=@ViewBag.AdminId">
+                                Entity Type
+                                @if (ViewBag.SortBy == "entity")
+                                {
+                                    <i class="fas fa-sort-@(ViewBag.SortOrder == "asc" ? "up" : "down")"></i>
+                                }
+                            </a>
+                        </th>
+                        <th>Entity ID</th>
+                        <th>Details</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.Timestamp.ToString("MM/dd/yyyy HH:mm:ss")</td>
+                            <td>@(item.AdminUser?.Email ?? "Unknown")</td>
+                            <td>
+                                <span class="badge badge-@(item.ActionType == "content_approved" ? "success" : item.ActionType == "content_rejected" ? "danger" : item.ActionType == "user_banned" ? "warning" : "info")">
+                                    @item.ActionType.Replace("_", " ").ToUpper()
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge badge-secondary">@item.TargetEntityType</span>
+                            </td>
+                            <td><code>@item.TargetEntityId.ToString().Substring(0, 8)...</code></td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(item.ActionDetails))
+                                {
+                                    <small>@(item.ActionDetails.Length > 50 ? item.ActionDetails.Substring(0, 50) + "..." : item.ActionDetails)</small>
+                                }
+                            </td>
+                            <td>
+                                <a href="/AdminLogs/Details/@item.LogId" class="btn btn-sm btn-info" title="View Details">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('#logsTable').DataTable({
+                "paging": true,
+                "lengthChange": true,
+                "searching": false,
+                "ordering": false,
+                "info": true,
+                "autoWidth": false,
+                "responsive": true,
+                "pageLength": 50,
+                "order": [[0, "desc"]]
+            });
+        });
+    </script>
+}
+

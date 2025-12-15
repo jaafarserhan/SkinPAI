@@ -1,0 +1,260 @@
+@model IEnumerable<SkinPAI.CMS.Models.ReportedContent>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Reported Content";
+    var actionHistory = ViewBag.ActionHistory as Dictionary<Guid?, List<SkinPAI.CMS.Models.AdminLog>> ?? new Dictionary<Guid?, List<SkinPAI.CMS.Models.AdminLog>>();
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Reported Content</h3>
+            </div>
+            <div class="card-body">
+                <!-- Filters -->
+                <form method="get" class="mb-3">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <select name="status" class="form-control">
+                                <option value="all">All Status</option>
+                                <option value="pending" selected="@(ViewBag.Status == "pending")">Pending</option>
+                                <option value="reviewing" selected="@(ViewBag.Status == "reviewing")">Reviewing</option>
+                                <option value="resolved" selected="@(ViewBag.Status == "resolved")">Resolved</option>
+                                <option value="dismissed" selected="@(ViewBag.Status == "dismissed")">Dismissed</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select name="entityType" class="form-control">
+                                <option value="all">All Types</option>
+                                <option value="post" selected="@(ViewBag.EntityType == "post")">Posts</option>
+                                <option value="comment" selected="@(ViewBag.EntityType == "comment")">Comments</option>
+                                <option value="review" selected="@(ViewBag.EntityType == "review")">Reviews</option>
+                                <option value="user" selected="@(ViewBag.EntityType == "user")">Users</option>
+                                <option value="routine" selected="@(ViewBag.EntityType == "routine")">Routines</option>
+                                <option value="influencer" selected="@(ViewBag.EntityType == "influencer")">Influencers</option>
+                                <option value="bundle" selected="@(ViewBag.EntityType == "bundle")">Bundles</option>
+                                <option value="scan" selected="@(ViewBag.EntityType == "scan")">Scans</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-filter"></i> Filter
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Reports Table -->
+                <div class="table-responsive">
+                    <table id="reportsTable" class="table table-bordered table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Reporter</th>
+                                <th>Content Type</th>
+                                <th>Content ID</th>
+                                <th>Reason</th>
+                                <th>Status</th>
+                                <th>Assigned To</th>
+                                <th>Reported At</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@item.ReporterUser?.Email</td>
+                                    <td>
+                                        <span class="badge badge-info">@item.ReportedEntityType</span>
+                                    </td>
+                                    <td>
+                                        <a href="/Moderation/Details/@item.ReportId" class="text-primary">
+                                            @item.ReportedEntityId.ToString().Substring(0, 8)...
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-warning">@item.ReportReason</span>
+                                        @if (!string.IsNullOrEmpty(item.ReportDetails))
+                                        {
+                                            <br><small class="text-muted">@item.ReportDetails</small>
+                                        }
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-@(item.Status == "resolved" ? "success" : item.Status == "dismissed" ? "secondary" : item.Status == "reviewing" ? "info" : "warning")">
+                                            @item.Status
+                                        </span>
+                                    </td>
+                                    <td>@(item.AssignedAdmin?.Email ?? "Unassigned")</td>
+                                    <td>@item.CreatedAt.ToString("MM/dd/yyyy HH:mm")</td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="/Moderation/Details/@item.ReportId" class="btn btn-sm btn-info" title="View Details">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            @if (item.Status == "pending")
+                                            {
+                                                <button type="button" class="btn btn-sm btn-success" data-toggle="modal" data-target="#resolveModal@(item.ReportId)" title="Resolve">
+                                                    <i class="fas fa-check"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-sm btn-secondary" data-toggle="modal" data-target="#dismissModal@(item.ReportId)" title="Dismiss">
+                                                    <i class="fas fa-times"></i>
+                                                </button>
+                                            }
+                                            @if (actionHistory.ContainsKey(item.ReportId))
+                                            {
+                                                <button type="button" class="btn btn-sm btn-warning" data-toggle="collapse" data-target="#history@(item.ReportId)" title="View History">
+                                                    <i class="fas fa-history"></i> (@actionHistory[item.ReportId].Count)
+                                                </button>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                                @if (actionHistory.ContainsKey(item.ReportId))
+                                {
+                                    <tr class="collapse" id="history@(item.ReportId)">
+                                        <td colspan="8">
+                                            <div class="card card-body bg-light">
+                                                <h6><i class="fas fa-history"></i> Action History</h6>
+                                                <table class="table table-sm table-bordered">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Action</th>
+                                                            <th>Admin</th>
+                                                            <th>Timestamp</th>
+                                                            <th>Details</th>
+                                                            <th>Revert</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var log in actionHistory[item.ReportId])
+                                                        {
+                                                            <tr>
+                                                                <td><span class="badge badge-primary">@log.ActionType</span></td>
+                                                                <td>@log.AdminUser?.Email</td>
+                                                                <td>@log.Timestamp.ToString("MM/dd/yyyy HH:mm")</td>
+                                                                <td>
+                                                                    @if (!string.IsNullOrEmpty(log.ActionDetails))
+                                                                    {
+                                                                        <small class="text-muted">@log.ActionDetails</small>
+                                                                    }
+                                                                </td>
+                                                                <td>
+                                                                    <button type="button" class="btn btn-xs btn-warning revert-action" data-log-id="@log.LogId" title="Revert Action">
+                                                                        <i class="fas fa-undo"></i>
+                                                                    </button>
+                                                                </td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Resolve Modal -->
+@foreach (var item in Model.Where(i => i.Status == "pending"))
+{
+    <div class="modal fade" id="resolveModal@(item.ReportId)" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Resolve Report</h5>
+                    <button type="button" class="close" data-dismiss="modal">
+                        <span>&times;</span>
+                    </button>
+                </div>
+                <form method="post" action="/Moderation/ResolveReport">
+                    <div class="modal-body">
+                        <input type="hidden" name="reportId" value="@item.ReportId" />
+                        <input type="hidden" name="resolution" value="resolved" />
+                        <div class="form-group">
+                            <label>Resolution Notes</label>
+                            <textarea name="notes" class="form-control" rows="3" placeholder="Add notes about the resolution..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-success">Resolve</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="dismissModal@(item.ReportId)" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Dismiss Report</h5>
+                    <button type="button" class="close" data-dismiss="modal">
+                        <span>&times;</span>
+                    </button>
+                </div>
+                <form method="post" action="/Moderation/ResolveReport">
+                    <div class="modal-body">
+                        <input type="hidden" name="reportId" value="@item.ReportId" />
+                        <input type="hidden" name="resolution" value="dismissed" />
+                        <div class="form-group">
+                            <label>Dismissal Notes</label>
+                            <textarea name="notes" class="form-control" rows="3" placeholder="Add notes about why this report is being dismissed..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-secondary">Dismiss</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('#reportsTable').DataTable({
+                "paging": true,
+                "lengthChange": true,
+                "searching": true,
+                "ordering": true,
+                "info": true,
+                "autoWidth": false,
+                "responsive": true,
+                "pageLength": 25
+            });
+
+            // Revert action handler
+            $('.revert-action').on('click', function() {
+                var logId = $(this).data('log-id');
+                if (confirm('Are you sure you want to revert this action?')) {
+                    $.ajax({
+                        url: '/Moderation/RevertAction',
+                        method: 'POST',
+                        data: { logId: logId },
+                        success: function(response) {
+                            if (response.success) {
+                                alert('Action reverted successfully');
+                                location.reload();
+                            } else {
+                                alert('Error: ' + response.message);
+                            }
+                        },
+                        error: function() {
+                            alert('An error occurred while reverting the action');
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+}

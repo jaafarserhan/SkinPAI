@@ -1,0 +1,92 @@
+@model SkinPAI.CMS.Models.Brand
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Create Brand";
+}
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Create Brand</h3>
+    </div>
+    <div class="card-body">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            
+            <div class="form-group">
+                <label asp-for="BrandName" class="control-label"></label>
+                <input asp-for="BrandName" class="form-control" />
+                <span asp-validation-for="BrandName" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="BrandLogoUrl" class="control-label"></label>
+                <input asp-for="BrandLogoUrl" class="form-control" placeholder="https://example.com/logo.png" />
+                <span asp-validation-for="BrandLogoUrl" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Description" class="control-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label asp-for="WebsiteUrl" class="control-label"></label>
+                        <input asp-for="WebsiteUrl" class="form-control" placeholder="https://example.com" />
+                        <span asp-validation-for="WebsiteUrl" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label asp-for="SocialHandle" class="control-label"></label>
+                        <input asp-for="SocialHandle" class="form-control" placeholder="e.g., @@brandname" />
+                        <span asp-validation-for="SocialHandle" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label asp-for="CountryOfOrigin" class="control-label"></label>
+                        <input asp-for="CountryOfOrigin" class="form-control" />
+                        <span asp-validation-for="CountryOfOrigin" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group">
+                        <label asp-for="FoundedYear" class="control-label"></label>
+                        <input asp-for="FoundedYear" class="form-control" type="number" min="1800" max="@DateTime.Now.Year" />
+                        <span asp-validation-for="FoundedYear" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="form-check">
+                    <input asp-for="IsVerified" class="form-check-input" type="checkbox" />
+                    <label asp-for="IsVerified" class="form-check-label">Verified Brand</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="form-check">
+                    <input asp-for="IsActive" class="form-check-input" type="checkbox" checked />
+                    <label asp-for="IsActive" class="form-check-label">Active</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <input type="submit" value="Create" class="btn btn-primary" />
+                <a href="/Brands" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+

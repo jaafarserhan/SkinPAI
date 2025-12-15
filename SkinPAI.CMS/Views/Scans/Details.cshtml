@@ -1,0 +1,144 @@
+@model SkinPAI.CMS.Models.Scan
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Scan Details";
+}
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Scan Details</h3>
+        <div class="card-tools">
+            <a href="/Scans" class="btn btn-secondary btn-sm">
+                <i class="fas fa-arrow-left"></i> Back to List
+            </a>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <dl class="row">
+                    <dt class="col-sm-4">User</dt>
+                    <dd class="col-sm-8">@Model.User?.Email</dd>
+
+                    <dt class="col-sm-4">Scan Date</dt>
+                    <dd class="col-sm-8">@Model.ScanDate.ToString("MM/dd/yyyy HH:mm:ss")</dd>
+
+                    <dt class="col-sm-4">Status</dt>
+                    <dd class="col-sm-8">
+                        <span class="badge badge-@(Model.ScanStatus == "completed" ? "success" : Model.ScanStatus == "processing" ? "warning" : "danger")">
+                            @Model.ScanStatus
+                        </span>
+                    </dd>
+
+                    <dt class="col-sm-4">Overall Skin Score</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.OverallSkinScore.HasValue)
+                        {
+                            <span class="badge badge-info">@Model.OverallSkinScore</span>
+                        }
+                        else
+                        {
+                            <span class="text-muted">N/A</span>
+                        }
+                    </dd>
+
+                    <dt class="col-sm-4">Scan Quality</dt>
+                    <dd class="col-sm-8">
+                        @if (!string.IsNullOrEmpty(Model.ScanQuality))
+                        {
+                            <span class="badge badge-@(Model.ScanQuality == "high" ? "success" : Model.ScanQuality == "medium" ? "warning" : "secondary")">
+                                @Model.ScanQuality
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="text-muted">N/A</span>
+                        }
+                    </dd>
+
+                    <dt class="col-sm-4">Processing Time</dt>
+                    <dd class="col-sm-8">@(Model.ProcessingTimeMs?.ToString() ?? "N/A") ms</dd>
+
+                    <dt class="col-sm-4">AI Model Version</dt>
+                    <dd class="col-sm-8">@(Model.AiModelVersion ?? "N/A")</dd>
+
+                    <dt class="col-sm-4">Device Info</dt>
+                    <dd class="col-sm-8">@(Model.DeviceInfo ?? "N/A")</dd>
+
+                    <dt class="col-sm-4">Is Trackable</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.IsTrackable)
+                        {
+                            <span class="badge badge-success"><i class="fas fa-check"></i> Yes</span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-secondary"><i class="fas fa-times"></i> No</span>
+                        }
+                    </dd>
+                </dl>
+            </div>
+            <div class="col-md-6">
+                @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                {
+                    <img src="@Model.ImageUrl" alt="Scan Image" class="img-fluid img-thumbnail">
+                }
+            </div>
+        </div>
+
+        @if (Model.ScanParameters != null && Model.ScanParameters.Any())
+        {
+            <hr>
+            <h5>Scan Parameters</h5>
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped">
+                    <thead>
+                        <tr>
+                            <th>Parameter</th>
+                            <th>Value</th>
+                            <th>Severity</th>
+                            <th>Trend</th>
+                            <th>Confidence</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var param in Model.ScanParameters.OrderBy(p => p.ParameterName))
+                        {
+                            <tr>
+                                <td><strong>@param.ParameterName</strong></td>
+                                <td>
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar bg-@(param.ParameterValue > 70 ? "success" : param.ParameterValue > 40 ? "warning" : "danger")" 
+                                             role="progressbar" style="width: @param.ParameterValue%">
+                                            @param.ParameterValue
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge badge-@(param.SeverityLevel == "none" ? "success" : param.SeverityLevel == "mild" ? "info" : param.SeverityLevel == "moderate" ? "warning" : "danger")">
+                                        @param.SeverityLevel
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(param.TrendDirection))
+                                    {
+                                        <span class="badge badge-@(param.TrendDirection == "improving" ? "success" : param.TrendDirection == "stable" ? "info" : "warning")">
+                                            @param.TrendDirection
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (param.ConfidenceScore.HasValue)
+                                    {
+                                        <span class="badge badge-info">@((param.ConfidenceScore.Value * 100).ToString("F0"))%</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+

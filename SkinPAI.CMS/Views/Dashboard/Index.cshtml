@@ -1,0 +1,542 @@
+@model SkinPAI.CMS.Controllers.DashboardStats
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Dashboard";
+}
+
+<!-- Summary Cards -->
+<div class="row">
+    <!-- Users Card -->
+    <div class="col-lg-3 col-6">
+        <div class="small-box bg-info">
+            <div class="inner">
+                <h3>@Model.TotalUsers</h3>
+                <p>Total Users</p>
+                <small>@Model.ActiveUsers active | +@Model.NewUsersLast7Days (7d)</small>
+            </div>
+            <div class="icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <a href="/Users" class="small-box-footer">
+                More info <i class="fas fa-arrow-circle-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Scans Card -->
+    <div class="col-lg-3 col-6">
+        <div class="small-box bg-success">
+            <div class="inner">
+                <h3>@Model.CompletedScans</h3>
+                <p>Completed Scans</p>
+                <small>@Model.TotalScans total | Avg Score: @Model.AverageSkinScore.ToString("F1")</small>
+            </div>
+            <div class="icon">
+                <i class="fas fa-camera"></i>
+            </div>
+            <a href="/Scans" class="small-box-footer">
+                More info <i class="fas fa-arrow-circle-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Products Card -->
+    <div class="col-lg-3 col-6">
+        <div class="small-box bg-warning">
+            <div class="inner">
+                <h3>@Model.ActiveProducts</h3>
+                <p>Active Products</p>
+                <small>@Model.TotalProducts total | @Model.InStockProducts in stock</small>
+            </div>
+            <div class="icon">
+                <i class="fas fa-box"></i>
+            </div>
+            <a href="/Products" class="small-box-footer">
+                More info <i class="fas fa-arrow-circle-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Moderation Card -->
+    <div class="col-lg-3 col-6">
+        <div class="small-box bg-danger">
+            <div class="inner">
+                <h3>@Model.PendingModeration</h3>
+                <p>Pending Moderation</p>
+                <small>@Model.ReportedContent reports | @Model.PendingReviews reviews</small>
+            </div>
+            <div class="icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <a href="/Moderation/Queue" class="small-box-footer">
+                More info <i class="fas fa-arrow-circle-right"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Detailed Statistics -->
+<div class="row">
+    <!-- User Statistics -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-users mr-1"></i> User Statistics</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6">
+                        <div class="description-block border-right">
+                            <span class="description-percentage text-success"><i class="fas fa-user"></i></span>
+                            <h5 class="description-header">@Model.GuestUsers</h5>
+                            <span class="description-text">GUEST USERS</span>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="description-block">
+                            <span class="description-percentage text-info"><i class="fas fa-user-check"></i></span>
+                            <h5 class="description-header">@Model.MemberUsers</h5>
+                            <span class="description-text">MEMBER USERS</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-6">
+                        <div class="description-block border-right">
+                            <span class="description-percentage text-warning"><i class="fas fa-crown"></i></span>
+                            <h5 class="description-header">@Model.ProUsers</h5>
+                            <span class="description-text">PRO USERS</span>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="description-block">
+                            <span class="description-percentage text-success"><i class="fas fa-chart-line"></i></span>
+                            <h5 class="description-header">@Model.NewUsersLast30Days</h5>
+                            <span class="description-text">NEW (30 DAYS)</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <div class="description-block">
+                            <span class="description-percentage text-primary"><i class="fas fa-calendar-day"></i></span>
+                            <h5 class="description-header">@Model.NewUsersToday</h5>
+                            <span class="description-text">NEW TODAY</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content Statistics -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-chart-pie mr-1"></i> Content Statistics</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6">
+                        <div class="description-block border-right">
+                            <span class="description-percentage text-primary"><i class="fas fa-comments"></i></span>
+                            <h5 class="description-header">@Model.TotalPosts</h5>
+                            <span class="description-text">TOTAL POSTS</span>
+                            <br><small class="text-muted">@Model.ApprovedPosts approved | @Model.PendingPosts pending</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="description-block">
+                            <span class="description-percentage text-success"><i class="fas fa-check-circle"></i></span>
+                            <h5 class="description-header">@Model.ApprovedPosts</h5>
+                            <span class="description-text">APPROVED</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-6">
+                        <div class="description-block border-right">
+                            <span class="description-percentage text-warning"><i class="fas fa-star"></i></span>
+                            <h5 class="description-header">@Model.TotalReviews</h5>
+                            <span class="description-text">TOTAL REVIEWS</span>
+                            <br><small class="text-muted">Avg: @Model.AverageRating.ToString("F1")/5</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="description-block">
+                            <span class="description-percentage text-danger"><i class="fas fa-exclamation-triangle"></i></span>
+                            <h5 class="description-header">@Model.ReportedContent</h5>
+                            <span class="description-text">REPORTED</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-6">
+                        <div class="description-block border-right">
+                            <span class="description-percentage text-info"><i class="fas fa-heart"></i></span>
+                            <h5 class="description-header">@Model.TotalLikes</h5>
+                            <span class="description-text">TOTAL LIKES</span>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="description-block">
+                            <span class="description-percentage text-secondary"><i class="fas fa-comment-dots"></i></span>
+                            <h5 class="description-header">@Model.TotalComments</h5>
+                            <span class="description-text">COMMENTS</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Products & Scans Statistics -->
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-box mr-1"></i> Products & Inventory</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6">
+                        <div class="description-block border-right">
+                            <h5 class="description-header">@Model.TotalProducts</h5>
+                            <span class="description-text">TOTAL PRODUCTS</span>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="description-block">
+                            <h5 class="description-header">@Model.FeaturedProducts</h5>
+                            <span class="description-text">FEATURED</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-6">
+                        <div class="description-block border-right">
+                            <h5 class="description-header text-success">@Model.InStockProducts</h5>
+                            <span class="description-text">IN STOCK</span>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="description-block">
+                            <h5 class="description-header text-danger">@Model.OutOfStockProducts</h5>
+                            <span class="description-text">OUT OF STOCK</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-6">
+                        <div class="description-block border-right">
+                            <h5 class="description-header">@Model.TotalCategories</h5>
+                            <span class="description-text">CATEGORIES</span>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="description-block">
+                            <h5 class="description-header">@Model.TotalBrands</h5>
+                            <span class="description-text">BRANDS</span>
+                            <br><small class="text-muted">@Model.VerifiedBrands verified</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-camera mr-1"></i> Scan Statistics</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6">
+                        <div class="description-block border-right">
+                            <h5 class="description-header">@Model.TotalScans</h5>
+                            <span class="description-text">TOTAL SCANS</span>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="description-block">
+                            <h5 class="description-header text-success">@Model.CompletedScans</h5>
+                            <span class="description-text">COMPLETED</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-6">
+                        <div class="description-block border-right">
+                            <h5 class="description-header text-warning">@Model.ProcessingScans</h5>
+                            <span class="description-text">PROCESSING</span>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="description-block">
+                            <h5 class="description-header text-danger">@Model.FailedScans</h5>
+                            <span class="description-text">FAILED</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-6">
+                        <div class="description-block border-right">
+                            <h5 class="description-header">@Model.NewScansLast7Days</h5>
+                            <span class="description-text">LAST 7 DAYS</span>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="description-block">
+                            <h5 class="description-header">@Model.NewScansToday</h5>
+                            <span class="description-text">TODAY</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="row">
+    <!-- Recent Scans -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header border-transparent">
+                <h3 class="card-title">Recent Scans</h3>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table m-0">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Status</th>
+                                <th>Score</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var scan in Model.RecentScans)
+                            {
+                                <tr>
+                                    <td>@scan.User?.Email</td>
+                                    <td>
+                                        <span class="badge badge-@(scan.ScanStatus == "completed" ? "success" : scan.ScanStatus == "processing" ? "warning" : "danger")">
+                                            @scan.ScanStatus
+                                        </span>
+                                    </td>
+                                    <td>@(scan.OverallSkinScore?.ToString() ?? "N/A")</td>
+                                    <td>@scan.CreatedAt.ToString("MM/dd/yyyy HH:mm")</td>
+                                </tr>
+                            }
+                            @if (!Model.RecentScans.Any())
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted">No recent scans</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer clearfix">
+                <a href="/Scans" class="btn btn-sm btn-info float-right">View All Scans</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Users -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header border-transparent">
+                <h3 class="card-title">Recent Users</h3>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table m-0">
+                        <thead>
+                            <tr>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Joined</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var user in Model.RecentUsers)
+                            {
+                                <tr>
+                                    <td>@user.Email</td>
+                                    <td>
+                                        <span class="badge badge-@(user.Role == "admin" ? "danger" : user.Role == "pro" ? "warning" : "info")">
+                                            @user.Role
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-@(user.IsActive ? "success" : "danger")">
+                                            @(user.IsActive ? "Active" : "Inactive")
+                                        </span>
+                                    </td>
+                                    <td>@user.CreatedAt.ToString("MM/dd/yyyy")</td>
+                                </tr>
+                            }
+                            @if (!Model.RecentUsers.Any())
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted">No recent users</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer clearfix">
+                <a href="/Users" class="btn btn-sm btn-info float-right">View All Users</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Posts & Reviews -->
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header border-transparent">
+                <h3 class="card-title">Recent Posts</h3>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table m-0">
+                        <thead>
+                            <tr>
+                                <th>Author</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var post in Model.RecentPosts)
+                            {
+                                <tr>
+                                    <td>@post.User?.Email</td>
+                                    <td><span class="badge badge-info">@post.PostType</span></td>
+                                    <td>
+                                        <span class="badge badge-@(post.ModerationStatus == "approved" ? "success" : post.ModerationStatus == "pending" ? "warning" : "danger")">
+                                            @post.ModerationStatus
+                                        </span>
+                                    </td>
+                                    <td>@post.CreatedAt.ToString("MM/dd/yyyy HH:mm")</td>
+                                </tr>
+                            }
+                            @if (!Model.RecentPosts.Any())
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted">No recent posts</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header border-transparent">
+                <h3 class="card-title">Recent Reviews</h3>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table m-0">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Product</th>
+                                <th>Rating</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var review in Model.RecentReviews)
+                            {
+                                <tr>
+                                    <td>@review.User?.Email</td>
+                                    <td>@review.Product?.ProductName</td>
+                                    <td>@review.Rating / 5</td>
+                                    <td>
+                                        <span class="badge badge-@(review.ModerationStatus == "approved" ? "success" : review.ModerationStatus == "pending" ? "warning" : "danger")">
+                                            @review.ModerationStatus
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                            @if (!Model.RecentReviews.Any())
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted">No recent reviews</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Admin Activity -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-history mr-1"></i> Recent Admin Actions</h3>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Action</th>
+                                <th>Entity Type</th>
+                                <th>Admin</th>
+                                <th>Timestamp</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var action in Model.RecentAdminActions)
+                            {
+                                <tr>
+                                    <td><span class="badge badge-primary">@action.ActionType</span></td>
+                                    <td><span class="badge badge-info">@action.TargetEntityType</span></td>
+                                    <td>@action.AdminUser?.Email</td>
+                                    <td>@action.Timestamp.ToString("MM/dd/yyyy HH:mm:ss")</td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(action.ActionDetails))
+                                        {
+                                            <small class="text-muted">@action.ActionDetails</small>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                            @if (!Model.RecentAdminActions.Any())
+                            {
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">No recent admin actions</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer clearfix">
+                <a href="/AdminLogs" class="btn btn-sm btn-info float-right">View All Admin Logs</a>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,99 @@
+@model SkinPAI.CMS.Controllers.UserReportsViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "User Reports";
+}
+
+<div class="row">
+    <div class="col-md-3">
+        <div class="info-box">
+            <span class="info-box-icon bg-info"><i class="fas fa-users"></i></span>
+            <div class="info-box-content">
+                <span class="info-box-text">Total Users</span>
+                <span class="info-box-number">@Model.TotalUsers</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="info-box">
+            <span class="info-box-icon bg-success"><i class="fas fa-user-check"></i></span>
+            <div class="info-box-content">
+                <span class="info-box-text">Active Users</span>
+                <span class="info-box-number">@Model.ActiveUsers</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="info-box">
+            <span class="info-box-icon bg-warning"><i class="fas fa-envelope-check"></i></span>
+            <div class="info-box-content">
+                <span class="info-box-text">Verified Users</span>
+                <span class="info-box-number">@Model.VerifiedUsers</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="info-box">
+            <span class="info-box-icon bg-primary"><i class="fas fa-crown"></i></span>
+            <div class="info-box-content">
+                <span class="info-box-text">With Subscriptions</span>
+                <span class="info-box-number">@Model.UsersWithSubscriptions</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Users by Role</h3>
+            </div>
+            <div class="card-body">
+                <ul class="list-group">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Guest Users
+                        <span class="badge badge-secondary badge-pill">@Model.GuestUsers</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Member Users
+                        <span class="badge badge-info badge-pill">@Model.MemberUsers</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Pro Users
+                        <span class="badge badge-warning badge-pill">@Model.ProUsers</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Admin Users
+                        <span class="badge badge-danger badge-pill">@Model.AdminUsers</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">User Growth</h3>
+            </div>
+            <div class="card-body">
+                <ul class="list-group">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Last 7 Days
+                        <span class="badge badge-primary badge-pill">@Model.NewUsersLast7Days</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Last 30 Days
+                        <span class="badge badge-primary badge-pill">@Model.NewUsersLast30Days</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Last 90 Days
+                        <span class="badge badge-primary badge-pill">@Model.NewUsersLast90Days</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+

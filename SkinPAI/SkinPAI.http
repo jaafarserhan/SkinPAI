@@ -1,0 +1,6 @@
+@SkinPAI_HostAddress = http://localhost:5151
+
+GET {{SkinPAI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

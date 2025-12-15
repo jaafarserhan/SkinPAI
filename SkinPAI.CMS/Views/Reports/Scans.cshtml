@@ -1,0 +1,106 @@
+@model SkinPAI.CMS.Controllers.ScanReportsViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Scan Reports";
+}
+
+<div class="row">
+    <div class="col-md-3">
+        <div class="info-box">
+            <span class="info-box-icon bg-info"><i class="fas fa-camera"></i></span>
+            <div class="info-box-content">
+                <span class="info-box-text">Total Scans</span>
+                <span class="info-box-number">@Model.TotalScans</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="info-box">
+            <span class="info-box-icon bg-success"><i class="fas fa-check-circle"></i></span>
+            <div class="info-box-content">
+                <span class="info-box-text">Completed</span>
+                <span class="info-box-number">@Model.CompletedScans</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="info-box">
+            <span class="info-box-icon bg-warning"><i class="fas fa-spinner"></i></span>
+            <div class="info-box-content">
+                <span class="info-box-text">Processing</span>
+                <span class="info-box-number">@Model.ProcessingScans</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="info-box">
+            <span class="info-box-icon bg-danger"><i class="fas fa-times-circle"></i></span>
+            <div class="info-box-content">
+                <span class="info-box-text">Failed</span>
+                <span class="info-box-number">@Model.FailedScans</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Scan Statistics</h3>
+            </div>
+            <div class="card-body">
+                <ul class="list-group">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Trackable Scans
+                        <span class="badge badge-primary badge-pill">@Model.TrackableScans</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Average Skin Score
+                        <span class="badge badge-info badge-pill">@Model.AverageSkinScore.ToString("F1")</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Scans (Last 7 Days)
+                        <span class="badge badge-success badge-pill">@Model.ScansLast7Days</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Scans (Last 30 Days)
+                        <span class="badge badge-success badge-pill">@Model.ScansLast30Days</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Scan Status Breakdown</h3>
+            </div>
+            <div class="card-body">
+                <div class="progress-group">
+                    <span class="progress-text">Completed</span>
+                    <span class="float-right"><b>@Model.CompletedScans</b>/@Model.TotalScans</span>
+                    <div class="progress progress-sm">
+                        <div class="progress-bar bg-success" style="width: @((Model.TotalScans > 0 ? (Model.CompletedScans * 100.0 / Model.TotalScans) : 0).ToString("F0"))%"></div>
+                    </div>
+                </div>
+                <div class="progress-group">
+                    <span class="progress-text">Processing</span>
+                    <span class="float-right"><b>@Model.ProcessingScans</b>/@Model.TotalScans</span>
+                    <div class="progress progress-sm">
+                        <div class="progress-bar bg-warning" style="width: @((Model.TotalScans > 0 ? (Model.ProcessingScans * 100.0 / Model.TotalScans) : 0).ToString("F0"))%"></div>
+                    </div>
+                </div>
+                <div class="progress-group">
+                    <span class="progress-text">Failed</span>
+                    <span class="float-right"><b>@Model.FailedScans</b>/@Model.TotalScans</span>
+                    <div class="progress progress-sm">
+                        <div class="progress-bar bg-danger" style="width: @((Model.TotalScans > 0 ? (Model.FailedScans * 100.0 / Model.TotalScans) : 0).ToString("F0"))%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

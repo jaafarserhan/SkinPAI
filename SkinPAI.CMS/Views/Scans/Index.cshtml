@@ -1,0 +1,135 @@
+@model IEnumerable<SkinPAI.CMS.Models.Scan>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Scan Management";
+}
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Scans</h3>
+    </div>
+    <div class="card-body">
+        <!-- Filters -->
+        <form method="get" class="mb-3">
+            <div class="row">
+                <div class="col-md-3">
+                    <input type="text" name="search" class="form-control" placeholder="Search by user email..." value="@ViewBag.Search">
+                </div>
+                <div class="col-md-2">
+                    <select name="status" class="form-control">
+                        <option value="all">All Status</option>
+                        <option value="processing" selected="@(ViewBag.Status == "processing")">Processing</option>
+                        <option value="completed" selected="@(ViewBag.Status == "completed")">Completed</option>
+                        <option value="failed" selected="@(ViewBag.Status == "failed")">Failed</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    @Html.DropDownList("userId", ViewBag.Users as SelectList, "All Users", new { @class = "form-control" })
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Filter
+                    </button>
+                    <a href="/Scans" class="btn btn-secondary">Clear</a>
+                </div>
+            </div>
+        </form>
+
+        <!-- Scans Table -->
+        <div class="table-responsive">
+            <table id="scansTable" class="table table-bordered table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>
+                            <a href="?sortBy=status&sortOrder=@(ViewBag.SortBy == "status" && ViewBag.SortOrder == "asc" ? "desc" : "asc")&search=@ViewBag.Search&status=@ViewBag.Status&userId=@ViewBag.UserId">
+                                Status
+                                @if (ViewBag.SortBy == "status")
+                                {
+                                    <i class="fas fa-sort-@(ViewBag.SortOrder == "asc" ? "up" : "down")"></i>
+                                }
+                            </a>
+                        </th>
+                        <th>
+                            <a href="?sortBy=score&sortOrder=@(ViewBag.SortBy == "score" && ViewBag.SortOrder == "asc" ? "desc" : "asc")&search=@ViewBag.Search&status=@ViewBag.Status&userId=@ViewBag.UserId">
+                                Skin Score
+                                @if (ViewBag.SortBy == "score")
+                                {
+                                    <i class="fas fa-sort-@(ViewBag.SortOrder == "asc" ? "up" : "down")"></i>
+                                }
+                            </a>
+                        </th>
+                        <th>Parameters</th>
+                        <th>Quality</th>
+                        <th>
+                            <a href="?sortBy=createdAt&sortOrder=@(ViewBag.SortBy == "createdAt" && ViewBag.SortOrder == "asc" ? "desc" : "asc")&search=@ViewBag.Search&status=@ViewBag.Status&userId=@ViewBag.UserId">
+                                Created
+                                @if (ViewBag.SortBy == "createdAt")
+                                {
+                                    <i class="fas fa-sort-@(ViewBag.SortOrder == "asc" ? "up" : "down")"></i>
+                                }
+                            </a>
+                        </th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.User?.Email</td>
+                            <td>
+                                <span class="badge badge-@(item.ScanStatus == "completed" ? "success" : item.ScanStatus == "processing" ? "warning" : "danger")">
+                                    @item.ScanStatus
+                                </span>
+                            </td>
+                            <td>
+                                @if (item.OverallSkinScore.HasValue)
+                                {
+                                    <span class="badge badge-info">@item.OverallSkinScore</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">N/A</span>
+                                }
+                            </td>
+                            <td>@item.ScanParameters.Count() parameters</td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(item.ScanQuality))
+                                {
+                                    <span class="badge badge-@(item.ScanQuality == "high" ? "success" : item.ScanQuality == "medium" ? "warning" : "secondary")">
+                                        @item.ScanQuality
+                                    </span>
+                                }
+                            </td>
+                            <td>@item.CreatedAt.ToString("MM/dd/yyyy HH:mm")</td>
+                            <td>
+                                <a href="/Scans/Details/@item.ScanId" class="btn btn-sm btn-info" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('#scansTable').DataTable({
+                "paging": true,
+                "lengthChange": true,
+                "searching": false,
+                "ordering": false,
+                "info": true,
+                "autoWidth": false,
+                "responsive": true,
+                "pageLength": 25
+            });
+        });
+    </script>
+}
+

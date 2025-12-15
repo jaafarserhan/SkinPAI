@@ -1,0 +1,103 @@
+@model SkinPAI.CMS.Controllers.ProductReportsViewModel
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Product Reports";
+}
+
+<div class="row">
+    <div class="col-md-3">
+        <div class="info-box">
+            <span class="info-box-icon bg-info"><i class="fas fa-box"></i></span>
+            <div class="info-box-content">
+                <span class="info-box-text">Total Products</span>
+                <span class="info-box-number">@Model.TotalProducts</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="info-box">
+            <span class="info-box-icon bg-success"><i class="fas fa-check-circle"></i></span>
+            <div class="info-box-content">
+                <span class="info-box-text">Active Products</span>
+                <span class="info-box-number">@Model.ActiveProducts</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="info-box">
+            <span class="info-box-icon bg-warning"><i class="fas fa-star"></i></span>
+            <div class="info-box-content">
+                <span class="info-box-text">Featured Products</span>
+                <span class="info-box-number">@Model.FeaturedProducts</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="info-box">
+            <span class="info-box-icon bg-primary"><i class="fas fa-star"></i></span>
+            <div class="info-box-content">
+                <span class="info-box-text">Average Rating</span>
+                <span class="info-box-number">@Model.AverageRating.ToString("F2")</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Products by Category</h3>
+            </div>
+            <div class="card-body">
+                <ul class="list-group">
+                    @foreach (var category in Model.ProductsByCategory)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            @category.Key
+                            <span class="badge badge-primary badge-pill">@category.Value</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Products by Brand</h3>
+            </div>
+            <div class="card-body">
+                <ul class="list-group">
+                    @foreach (var brand in Model.ProductsByBrand.Take(10))
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            @brand.Key
+                            <span class="badge badge-info badge-pill">@brand.Value</span>
+                        </li>
+                    }
+                </ul>
+                @if (Model.ProductsByBrand.Count > 10)
+                {
+                    <p class="text-muted mt-2">Showing top 10 of @Model.ProductsByBrand.Count brands</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Product Statistics</h3>
+            </div>
+            <div class="card-body">
+                <p><strong>Total Reviews:</strong> @Model.TotalReviews</p>
+                <p><strong>Average Rating:</strong> @Model.AverageRating.ToString("F2") / 5.00</p>
+            </div>
+        </div>
+    </div>
+</div>
+

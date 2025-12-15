@@ -1,0 +1,11 @@
+﻿@{
+    // Use AdminLayout for authenticated users, Layout for public pages
+    if (User.Identity?.IsAuthenticated == true)
+    {
+        Layout = "_AdminLayout";
+    }
+    else
+    {
+        Layout = "_Layout";
+    }
+}

@@ -1,0 +1,145 @@
+@model SkinPAI.CMS.Models.Product
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Product Details";
+}
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Product Details</h3>
+        <div class="card-tools">
+            <a href="/Products/Edit/@Model.ProductId" class="btn btn-primary btn-sm">
+                <i class="fas fa-edit"></i> Edit
+            </a>
+            <a href="/Products" class="btn btn-secondary btn-sm">
+                <i class="fas fa-arrow-left"></i> Back to List
+            </a>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-4">
+                @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                {
+                    <img src="@Model.ImageUrl" alt="@Model.ProductName" class="img-fluid img-thumbnail">
+                }
+                else
+                {
+                    <div class="bg-light p-5 text-center">
+                        <i class="fas fa-image fa-3x text-muted"></i>
+                        <p class="text-muted mt-2">No Image</p>
+                    </div>
+                }
+            </div>
+            <div class="col-md-8">
+                <h3>@Model.ProductName</h3>
+                <dl class="row">
+                    <dt class="col-sm-4">Brand</dt>
+                    <dd class="col-sm-8">@Model.Brand?.BrandName</dd>
+
+                    <dt class="col-sm-4">Category</dt>
+                    <dd class="col-sm-8">@Model.Category?.CategoryName</dd>
+
+                    <dt class="col-sm-4">Price</dt>
+                    <dd class="col-sm-8">@Model.Currency @Model.Price.ToString("F2")</dd>
+
+                    <dt class="col-sm-4">Rating</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.RatingAverage.HasValue)
+                        {
+                            <span class="badge badge-info">
+                                <i class="fas fa-star"></i> @Model.RatingAverage.Value.ToString("F1") (@Model.RatingCount reviews)
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="text-muted">No ratings yet</span>
+                        }
+                    </dd>
+
+                    <dt class="col-sm-4">Stock Status</dt>
+                    <dd class="col-sm-8">
+                        <span class="badge badge-@(Model.StockStatus == "in_stock" ? "success" : Model.StockStatus == "low_stock" ? "warning" : "danger")">
+                            @Model.StockStatus.Replace("_", " ").ToUpper()
+                        </span>
+                    </dd>
+
+                    <dt class="col-sm-4">Status</dt>
+                    <dd class="col-sm-8">
+                        <span class="badge badge-@(Model.IsActive ? "success" : "danger")">
+                            @(Model.IsActive ? "Active" : "Inactive")
+                        </span>
+                        @if (Model.IsFeatured)
+                        {
+                            <span class="badge badge-warning">Featured</span>
+                        }
+                    </dd>
+
+                    <dt class="col-sm-4">SKU</dt>
+                    <dd class="col-sm-8">@(Model.Sku ?? "N/A")</dd>
+
+                    <dt class="col-sm-4">Size</dt>
+                    <dd class="col-sm-8">@(Model.Size ?? "N/A")</dd>
+                </dl>
+            </div>
+        </div>
+
+        <hr>
+
+        <div class="row">
+            <div class="col-12">
+                <h5>Description</h5>
+                <p>@(Model.Description ?? "No description available")</p>
+
+                @if (!string.IsNullOrEmpty(Model.ShortDescription))
+                {
+                    <h5>Short Description</h5>
+                    <p class="text-muted">@Model.ShortDescription</p>
+                }
+
+                @if (!string.IsNullOrEmpty(Model.Ingredients))
+                {
+                    <h5>Ingredients</h5>
+                    <p>@Model.Ingredients</p>
+                }
+
+                @if (!string.IsNullOrEmpty(Model.HowToUse))
+                {
+                    <h5>How to Use</h5>
+                    <p>@Model.HowToUse</p>
+                }
+
+                @if (Model.ProductAttributes != null && Model.ProductAttributes.Any())
+                {
+                    <h5>Attributes</h5>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Value</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var attr in Model.ProductAttributes)
+                                {
+                                    <tr>
+                                        <td>@attr.AttributeType</td>
+                                        <td>@attr.AttributeValue</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+
+                @if (!string.IsNullOrEmpty(Model.ExternalShopUrl))
+                {
+                    <h5>External Link</h5>
+                    <p><a href="@Model.ExternalShopUrl" target="_blank">@Model.ExternalShopUrl</a></p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+

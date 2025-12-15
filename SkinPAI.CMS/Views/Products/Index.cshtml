@@ -1,0 +1,166 @@
+@model IEnumerable<SkinPAI.CMS.Models.Product>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Product Management";
+}
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Products</h3>
+        <div class="card-tools">
+            <a href="/Products/Create" class="btn btn-primary btn-sm">
+                <i class="fas fa-plus"></i> Add New Product
+            </a>
+        </div>
+    </div>
+    <div class="card-body">
+        <!-- Filters -->
+        <form method="get" class="mb-3">
+            <div class="row">
+                <div class="col-md-2">
+                    <input type="text" name="search" class="form-control" placeholder="Search products..." value="@ViewBag.Search">
+                </div>
+                <div class="col-md-2">
+                    @Html.DropDownList("categoryId", ViewBag.Categories as SelectList, "All Categories", new { @class = "form-control" })
+                </div>
+                <div class="col-md-2">
+                    @Html.DropDownList("brandId", ViewBag.Brands as SelectList, "All Brands", new { @class = "form-control" })
+                </div>
+                <div class="col-md-2">
+                    <select name="status" class="form-control">
+                        <option value="all">All Status</option>
+                        <option value="active" selected="@(ViewBag.Status == "active")">Active</option>
+                        <option value="inactive" selected="@(ViewBag.Status == "inactive")">Inactive</option>
+                        <option value="featured" selected="@(ViewBag.Status == "featured")">Featured</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Filter
+                    </button>
+                    <a href="/Products" class="btn btn-secondary">Clear</a>
+                </div>
+            </div>
+        </form>
+
+        <!-- Products Table -->
+        <div class="table-responsive">
+            <table id="productsTable" class="table table-bordered table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>Image</th>
+                        <th>
+                            <a href="?sortBy=name&sortOrder=@(ViewBag.SortBy == "name" && ViewBag.SortOrder == "asc" ? "desc" : "asc")&search=@ViewBag.Search&categoryId=@ViewBag.CategoryId&brandId=@ViewBag.BrandId&status=@ViewBag.Status">
+                                Product Name
+                                @if (ViewBag.SortBy == "name")
+                                {
+                                    <i class="fas fa-sort-@(ViewBag.SortOrder == "asc" ? "up" : "down")"></i>
+                                }
+                            </a>
+                        </th>
+                        <th>Brand</th>
+                        <th>Category</th>
+                        <th>
+                            <a href="?sortBy=price&sortOrder=@(ViewBag.SortBy == "price" && ViewBag.SortOrder == "asc" ? "desc" : "asc")&search=@ViewBag.Search&categoryId=@ViewBag.CategoryId&brandId=@ViewBag.BrandId&status=@ViewBag.Status">
+                                Price
+                                @if (ViewBag.SortBy == "price")
+                                {
+                                    <i class="fas fa-sort-@(ViewBag.SortOrder == "asc" ? "up" : "down")"></i>
+                                }
+                            </a>
+                        </th>
+                        <th>
+                            <a href="?sortBy=rating&sortOrder=@(ViewBag.SortBy == "rating" && ViewBag.SortOrder == "asc" ? "desc" : "asc")&search=@ViewBag.Search&categoryId=@ViewBag.CategoryId&brandId=@ViewBag.BrandId&status=@ViewBag.Status">
+                                Rating
+                                @if (ViewBag.SortBy == "rating")
+                                {
+                                    <i class="fas fa-sort-@(ViewBag.SortOrder == "asc" ? "up" : "down")"></i>
+                                }
+                            </a>
+                        </th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                @if (!string.IsNullOrEmpty(item.ImageUrl))
+                                {
+                                    <img src="@item.ImageUrl" alt="@item.ProductName" style="width: 50px; height: 50px; object-fit: cover;" class="img-thumbnail">
+                                }
+                                else
+                                {
+                                    <span class="text-muted">No Image</span>
+                                }
+                            </td>
+                            <td><a href="/Products/Details/@item.ProductId">@item.ProductName</a></td>
+                            <td>@item.Brand?.BrandName</td>
+                            <td>@item.Category?.CategoryName</td>
+                            <td>@item.Currency @item.Price.ToString("F2")</td>
+                            <td>
+                                @if (item.RatingAverage.HasValue)
+                                {
+                                    <span class="badge badge-info">
+                                        <i class="fas fa-star"></i> @item.RatingAverage.Value.ToString("F1") (@item.RatingCount)
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">No ratings</span>
+                                }
+                            </td>
+                            <td>
+                                <span class="badge badge-@(item.IsActive ? "success" : "danger")">
+                                    @(item.IsActive ? "Active" : "Inactive")
+                                </span>
+                                @if (item.IsFeatured)
+                                {
+                                    <span class="badge badge-warning">Featured</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="btn-group">
+                                    <a href="/Products/Details/@item.ProductId" class="btn btn-sm btn-info" title="View">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="/Products/Edit/@item.ProductId" class="btn btn-sm btn-primary" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <form method="post" action="/Products/ToggleStatus/@item.ProductId" style="display:inline;">
+                                        <button type="submit" class="btn btn-sm btn-@(item.IsActive ? "warning" : "success")" title="@(item.IsActive ? "Deactivate" : "Activate")">
+                                            <i class="fas fa-@(item.IsActive ? "ban" : "check")"></i>
+                                        </button>
+                                    </form>
+                                    <a href="/Products/Delete/@item.ProductId" class="btn btn-sm btn-danger" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            $('#productsTable').DataTable({
+                "paging": true,
+                "lengthChange": true,
+                "searching": false,
+                "ordering": false,
+                "info": true,
+                "autoWidth": false,
+                "responsive": true,
+                "pageLength": 25
+            });
+        });
+    </script>
+}
+

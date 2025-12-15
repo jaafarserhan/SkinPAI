@@ -1,0 +1,35 @@
+@model SkinPAI.CMS.Models.User
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Delete User";
+}
+
+<div class="card card-danger">
+    <div class="card-header">
+        <h3 class="card-title">Delete User</h3>
+    </div>
+    <div class="card-body">
+        <h4>Are you sure you want to deactivate this user?</h4>
+        <p class="text-muted">This will soft delete the user (set IsActive to false).</p>
+
+        <dl class="row">
+            <dt class="col-sm-3">Email</dt>
+            <dd class="col-sm-9">@Model.Email</dd>
+
+            <dt class="col-sm-3">Display Name</dt>
+            <dd class="col-sm-9">@(Model.DisplayName ?? "N/A")</dd>
+
+            <dt class="col-sm-3">Role</dt>
+            <dd class="col-sm-9">@Model.Role</dd>
+        </dl>
+
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="UserId" />
+            <button type="submit" class="btn btn-danger">
+                <i class="fas fa-trash"></i> Deactivate User
+            </button>
+            <a href="/Users" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+
